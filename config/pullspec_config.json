@@ -1,13 +1,11 @@
 {
   "api_url": "https://api.stone-prd-rh01.pg1f.p1.openshiftapps.com:6443",
   "namespace": "rh-kmm-tenant",
-  "operand-label": "ok-to-merge",
-  "bundle-label": "ok-to-release",
-  "qe_repo": "gitlab.cee.redhat.com/cvultur/kmm-konflux.git",
+  "qe_repo": "ssh://git@github.com/rh-ecosystem-edge/kmm-ci.git",
   "qe_control_files": { 
-    "2.5": "releases-2-5.json",
-    "2.7": "releases-2-7.json",
-    "2.8": "releases-2-8.json"
+    "2.5": "releases/releases-2-5.json",
+    "2.7": "releases/releases-2-7.json",
+    "2.8": "releases/releases-2-8.json"
   },
   "prod": [
     "2.0.0",
@@ -28,19 +26,28 @@
     "2.6.1",
     "2.6.2",
     "2.7.0",
-    "2.7.1"
-  ],
-  
-  "stage": [
+    "2.7.1",
     "2.5.4",
     "2.7.2",
     "2.8.0"
   ],
   
+  "stage": [
+  ],
+  
+  "bundle-label": "ok-to-release",
   "bundle": [
     "operator-bundle",
     "hub-operator-bundle"
   ],
+
+  "fbc-label": "ok-to-merge",
+  "fbc": [
+    "bundle",
+    "release"
+  ],
+
+  "operand-label": "ok-to-merge",
   "operand": [
     "worker",
     "must-gather",

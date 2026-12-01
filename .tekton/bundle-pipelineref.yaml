@@ -3,24 +3,6 @@ kind: Pipeline
 metadata:
   name: kmm-bundle-pipeline
 spec:
-  finally:
-  - name: slack-webhook-notification
-    params:
-    - name: message
-      value: "PipelineRun $(context.pipelineRun.name) status: $(tasks.status) ($(params.revision))"
-    - name: secret-name
-      value: edge-kmm-konflux-webhook
-    - name: key-name
-      value: edge-kmm-konflux
-    taskRef:
-      resolver: git
-      params:
-      - name: url
-        value: https://github.com/konflux-ci/tekton-integration-catalog.git
-      - name: revision
-        value: 5d9486140df10bc8a0b8e78b6ee6a6138de5bf53
-      - name: pathInRepo
-        value: tasks/slack-webhook-notification/0.1/slack-webhook-notification.yaml
   params:
   - description: Source Repository URL
     name: git-url
