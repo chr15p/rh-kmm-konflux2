@@ -35,6 +35,9 @@ def create_snapshots(kube_components, kube_snapshots, namespace, release_number,
 
     snapshot_images = {}
     for c in component_list:
+        if c["status"]["lastBuiltCommit"] != commit:
+            print(f"{k} not built for commit {commit}")
+
         if not snapshot_images.get(c["spec"]["application"]):
             snapshot_images[c["spec"]["application"]] = []
 

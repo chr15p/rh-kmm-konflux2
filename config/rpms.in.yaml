@@ -1,6 +1,6 @@
-contentOrigin:
-  repofiles:
-  - ./config/redhat.repo
+#contentOrigin:
+#  repofiles:
+#  - ./config/redhat.repo
 packages: 
   - tar
   - rsync
@@ -11,6 +11,7 @@ packages:
   - python3-pyyaml
   - kmod
   - kernel-devel
+  - openshift-clients
 contentOrigin:
   repofiles: 
   - ./ubi.repo
