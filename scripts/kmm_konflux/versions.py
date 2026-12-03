@@ -1,15 +1,47 @@
 import os
+import sys
+import json
+import re
 
-def get_version_mappings(path=".", dirsep=".", subdirsep="."):
+def get_version_mappings_dir(path=".", dirsep=".", subdirsep="."):
     all_versions = {}
+    release_dir_re = re.compile(r"release-[0-9]+\.[0-9]+$")
+    subdir_re = re.compile(r"release-[0-9]+\.[0-9]+\.[0-9]$")
     for directory in os.listdir(path):
-        if directory[:8] == "release-":
+        if release_dir_re.match(directory):
+        #if directory[:8] == "release-":
+            print(f"directory {directory}")
             version = directory[8:].replace(".",dirsep)
             all_versions.setdefault(version, [])
 
             for subdir in os.listdir(f"{path}/{directory}"):
-                if subdir[:8] == "release-":
+                #print(f"subdir {subdir}")
+                #breakpoint()
+                if subdir_re.match(subdir):
+                    print(f"match  {subdir}")
+                #if subdir[:8] == "release-":
                     all_versions[version].append(subdir[8:].replace(".",subdirsep))
+
+    return all_versions
+
+def get_version_mappings(path=".", dirsep=".", subdirsep=".", filename="config/pullspec_config.json"):
+    """
+        read the data we need from config/pullspec_config.json 
+        returns a dict[str,Any]
+    """
+    all_versions = {}
+    try:
+        with open(filename,"r") as config_fh:
+            config_dict = json.load(config_fh)
+        for v in  config_dict['prod'] + config_dict['stage']:
+            y_stream = v.rsplit(".",1)[0]
+            if all_versions.get(y_stream):
+                all_versions[y_stream].append(v)
+            else:
+                all_versions[y_stream] = [v]
+    except Exception as e:
+        print(f"unable to read config file \"{filename}\": {e}", file=sys.stderr )
+        all_versions = get_version_mappings_dir(path, dirsep, subdirsep)
 
     return all_versions
 
@@ -17,7 +49,6 @@ def get_version_mappings(path=".", dirsep=".", subdirsep="."):
 def get_versions_list(path="."):
     versions = [j for i in get_version_mappings().values() for j in i]
     versions.sort(key=lambda s: tuple(map(int, s.split('.'))))
-    #versions.sort(key=StrictVersion)
     return versions
 
 def get_next_version(curr_version: str, path:str=".") -> str:
