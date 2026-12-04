@@ -1,15 +1,15 @@
 {
-  "snapshot": "rh-kmm-tenant/kmm-2-8-staging-281-0a73787-r16",
+  "snapshot": "rh-kmm-tenant/kmm-2-8-staging-281-f49cb63-r17",
   "application": "kmm-2-8",
   "release": "2.8.1",
   "images": [
-    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/hub-operator-2-8@sha256:ff0ff57a3e015f47cdafc329ddf69c378e9b7953eae48d314cca51bc0a488338",
-    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/hub-operator-bundle-2-8@sha256:b19165b0e1e3547c88046bddf009f17aef0c4e8a04e85efdb85828c677601089",
-    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/must-gather-2-8@sha256:012de3dd2317373c07d6260dd6e628794269ecd775d07a56e5cfa1362b96b669",
-    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/operator-2-8@sha256:cd28bd46623703ac537ce881f35027870eec993521720fec080babb62042f9c4",
-    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/operator-bundle-2-8@sha256:6f3e6987bf81e4c40efc5dfadef0edd52e5b9008654adc4e2eb3a4428d59bd54",
-    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/signing-2-8@sha256:d9f86a7dbdc87ecc0bb3e90f55fdb660b5a61afdc194174b90a0aa0c9d440a5d",
-    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/webhook-2-8@sha256:f8c6e9c717306303178207107b8886a4de267193734210bb6c6bbf61d7d34d23",
-    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/worker-2-8@sha256:325fe1cc7697020de94b85bff1fd19d3498a70d6e17d4395cba3a3f39469f179"
+    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/hub-operator-2-8@sha256:d8f09d41af971e69aee203fa02580c0b524a25771c7cb7b1068a5fd358011602",
+    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/hub-operator-bundle-2-8@sha256:5aaff261247f0dbf7ad5c1ca0940718d4ceed9ae095e7d95060915bd62923825",
+    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/must-gather-2-8@sha256:010acfe8d9204aa6b6358ae5ec2240415fdd5a8f705a15b7a03d3d9ff91ae7be",
+    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/operator-2-8@sha256:3bdb9eedef81d12397bd48109463b8bcac3c2a422d740344ddea0755f8b8687f",
+    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/operator-bundle-2-8@sha256:01b84edcd28913b031b27f1e452feea0f509ab16ea22026d8383c515f6b134a0",
+    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/signing-2-8@sha256:36dd4ed9eb3834658aab93e77c80ca5501cc5ab5db489fba7adb8b3f29390a92",
+    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/webhook-2-8@sha256:a055a3cd422ce3a1f3f1e860fdef920415b0ea667140d3518d3a4571f839d867",
+    "quay.io/redhat-user-workloads/rh-kmm-tenant/kmm-2-8/worker-2-8@sha256:4b989422d9441a72050b68b5a383978dee5d2824cdc97466faa136abef1bebb3"
   ]
 }
