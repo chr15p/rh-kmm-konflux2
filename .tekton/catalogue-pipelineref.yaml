@@ -275,6 +275,8 @@ spec:
       - $(params.build-args-file)
     - name: PREFETCH_ARTIFACT
       value: $(tasks.prefetch-dependencies.results.PREFETCH_ARTIFACT)
+    - name: CONTEXTUALIZE_SBOM
+      value: 'false'
     runAfter:
     - clone-repository
     taskRef:
