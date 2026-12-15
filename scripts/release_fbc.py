@@ -149,7 +149,10 @@ def read_config_json(filename:str ="config/pullspec_config.json"):
 def get_release_number(kube_releases, increment:bool = True):
 
     release_list = kube_releases.get()
-    if release_list[0].get('items', []) == []:
+    try:
+        if release_list[0].get('items', []) == []:
+            return 1
+    except IndexError:
         return 1
     rel_regexp = r"-r([0-9]+)$"
     last_release=0

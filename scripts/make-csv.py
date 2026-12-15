@@ -1,5 +1,6 @@
 #!/usr/bin/python
 import yaml
+import json
 import argparse
 from string import Template
 import os
@@ -36,7 +37,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--csv', action='store', default="kernel-module-management/bundle/manifests/kernel-module-management.clusterserviceversion.yaml", help='csv template')
 parser.add_argument('--out', action='store', default="kernel-module-management.clusterserviceversion.yaml", help='csv ouput')
 parser.add_argument('--config', action='store', default="build_settings.conf", help='file containing version numbers')
-parser.add_argument('--pullspecs', action='store', default="config/pullspec_config.yaml", help='file containing location of pullspecs')
+parser.add_argument('--pullspecs', action='store', default="config/pullspec_config.json", help='file containing location of pullspecs')
 
 opt = parser.parse_args()
 
@@ -52,14 +53,18 @@ REPLACE_VERSION = kmm_konflux.versions.get_prev_version(RELEASE_VERSION)
 
 try:
     with open(opt.pullspecs, "r") as file:
-        ps_config=yaml.safe_load(file)
-except yaml.YAMLError as exc:
-    print(exc)
+        #ps_config=yaml.safe_load(file)
+        ps_config=json.load(file)
+except Exception as e:
+    print(f"unable to read config file \"{opt.pullspecs,}\": {e}")
     exit(1)
+#except yaml.YAMLError as exc:
+#    print(exc)
+#    exit(1)
 
 pullspecs={}
 for k,v in ps_config.items():
-    if isinstance(v, dict) and  v.get("repo"):
+    if isinstance(v, dict) and v.get("repo"):
         key = f"{k.upper().replace('-','_')}_IMAGE"
         pullspecs[key]= read_pullspec_file(f"./release-{config['VERSION']}/release-{config['RELEASE']}/{k}.yaml" , repo=v['repo'])
 
