@@ -19,7 +19,7 @@ RUN dnf install -y python3-pyyaml
 
 RUN python3 scripts/make-csv.py --csv /bundle/manifests/kernel-module-management.clusterserviceversion.yaml \
         --config $DIRECTORY/build_settings.conf \
-        --pullspecs config/pullspec_config.yaml \
+        --pullspecs config/pullspec_config.json \
         --out /bundle/manifests/kernel-module-management.${VERSION}.clusterserviceversion.yaml
 
 RUN rm /bundle/manifests/kernel-module-management.clusterserviceversion.yaml
