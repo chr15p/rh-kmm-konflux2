@@ -2,7 +2,7 @@ ARG VERSION
 ARG RELEASE
 ARG DIRECTORY
 
-FROM registry.access.redhat.com/ubi9/go-toolset:9.9-1797222830 as builder
+FROM registry.access.redhat.com/ubi9/go-toolset:9.9-1797464484 as builder
 
 ARG VERSION RELEASE DIRECTORY
 
