@@ -4,11 +4,14 @@ import sys
 import json
 import argparse
 import subprocess
-import datetime
+#import datetime
+import os.path
 
 import kmm_konflux.config
 from kmm_konflux import git_commands
 from kmm_konflux.konflux_api import Konflux, resolve_tls_verify
+
+from kmm_konflux.gitrepo import GitRepo
 
 def get_kmm_commit(application, konflux_commit, short=False):
     """
@@ -60,6 +63,7 @@ def submodule_version(submodule=None):
 
 
 def git_rev_parse():
+    """ get the sha of the checked out HEAS """
     with open(".git/HEAD","r", encoding="utf-8") as head:
         reffile = head.read().strip().split(" ")[1]
     with open(f".git/{reffile}","r", encoding="utf-8") as ref:
@@ -73,7 +77,7 @@ def latest_versions(currconfig: dict) -> dict:
         return a dict of the latest x.y -> x.y.z version mappings for versions that have
         qe_control_files, e.g "2.5"->"2.5.4", "2.7"->"2.7.2", "2.8"->"2,8,0"
     """
-    versions = currconfig["prod"] + config["stage"]
+    versions = currconfig["prod"] + currconfig["stage"]
     ver={}
     out = {}
     for i in versions:
@@ -89,7 +93,8 @@ def latest_versions(currconfig: dict) -> dict:
     return out
 
 
-def get_lastPromotedImages(config_dict, kmm_token):
+def get_lastPromotedImages(config_dict, kmm_token, commit=None, ensure_sync=True):
+    out_of_sync = 0
     verify = resolve_tls_verify(config_dict)
     kube_components = Konflux(config_dict['api_url'],
                         kmm_token,
@@ -102,24 +107,34 @@ def get_lastPromotedImages(config_dict, kmm_token):
     image_shas = {}
     for comp in components:
         try:
-            if not output["build_commit"]:
-                output["build_commit"] = comp["status"]["lastBuiltCommit"]
+            #if not output["build_commit"]:
+            #    output["build_commit"] = comp["status"]["lastBuiltCommit"]
 
-            if comp["status"]["lastBuiltCommit"] != output["build_commit"]:
+            #if comp["status"]["lastBuiltCommit"] != output["build_commit"]:
+            if commit and comp["status"]["lastBuiltCommit"] != commit:
                 print(f"{comp["metadata"]["name"]} is out of sync with other builds ",
-                        f"{comp["status"]["lastBuiltCommit"]} != {output["build_commit"]}")
+                        f"{comp["status"]["lastBuiltCommit"]} != {commit}")
+                out_of_sync = 1
                 continue
 
             image_shas[comp["metadata"]["name"]] = comp["status"]["lastPromotedImage"]
 
         except AttributeError as e:
             print(f"failed to get comp.status.lastBuiltCommit for {comp["metadata"]["name"]}: {e}")
+
+    if ensure_sync and out_of_sync:
+        print("out of sync builds")
+        sys.exit()
+
     return image_shas
 
 
-def get_image_shas(config_dict, kmm_token):
+def get_image_shas(config_dict, kmm_token, commit=None, ensure_sync = True):
     images = {'kmmhub': {}, 'kmm': {}}
-    image_shas = get_lastPromotedImages(config_dict, kmm_token)
+    image_shas = get_lastPromotedImages(config_dict,
+                                            kmm_token,
+                                            commit=commit,
+                                            ensure_sync=ensure_sync)
 
     for k,v in image_shas.items():
         if "hub" in k:
@@ -143,11 +158,15 @@ if __name__ == "__main__":
                         default=None,
                         help='token to access k8s')
     parser.add_argument('-g', '--git', default=None, help='git commit for releases')
+    parser.add_argument('--pubkey', default="~/.ssh/id_rsa.pub", help='public key file for github')
+    parser.add_argument('--privkey', default="~/.ssh/id_rsa", help='private key file for github')
     parser.add_argument('-a', '--autogit', action='store_true',
                                  default=False, help='calculate git commit for HEAD')
     parser.add_argument('-r', '--release', default=None, help='release number to fetch (e.g. r31)')
+    parser.add_argument('--nosync', default=True, action='store_false',
+                            help='do not care if all FBC last_commits do not match')
     parser.add_argument('--test', '--debug', default=False, action='store_true',
-                            help='file to write output to')
+                            help='do not push changes, just display what would be done')
     opt = parser.parse_args()
 
     debug = opt.test
@@ -163,6 +182,8 @@ if __name__ == "__main__":
         print(f"Config file {opt.config} must contain non-empty 'api_url'")
         sys.exit(2)
 
+    ssh_pubkey = os.path.expanduser(opt.pubkey)
+    ssh_privkey = os.path.expanduser(opt.privkey)
 
     supported_versions = latest_versions(config)
 
@@ -182,19 +203,44 @@ if __name__ == "__main__":
         output["build_commit"] = git_rev_parse()
 
 
-    output = {**output, **get_image_shas(config, token)}
+    output = {**output, **get_image_shas(config, token,
+                                    commit=output["build_commit"], ensure_sync=opt.nosync)}
 
-    for version,z_stream in supported_versions.items():
-        output["kmm_commit"] = get_kmm_commit(version, output["build_commit"] , short=False)
-        output["version"] = z_stream
-        output["latest_versions"] = list(supported_versions.values())
-        outputfile = config['qe_control_files'][version]
-        if not debug:
+    if debug:
+        def debug_print(output, supported_versions):
+            for version,z_stream in supported_versions.items():
+                output["kmm_commit"] = get_kmm_commit(version, output["build_commit"] , short=False)
+                output["version"] = z_stream
+                output["latest_versions"] = list(supported_versions.values())
+                outputfile = config['qe_control_files'][version]
+                print(outputfile)
+                print(json.dumps(output, indent=4))
+
+        debug_print(output, supported_versions)
+
+    else:
+        repo = GitRepo(config.get("qe_repo"), clone=True,
+                    pubkey=ssh_pubkey,
+                    privkey=ssh_privkey)
+
+        for version,z_stream in supported_versions.items():
+            output["kmm_commit"] = get_kmm_commit(version, output["build_commit"] , short=False)
+            output["version"] = z_stream
+            output["latest_versions"] = list(supported_versions.values())
+            outputfile = f"{repo.dirpath}/{config['qe_control_files'][version]}"
+
             with open(outputfile, 'w', encoding="utf-8") as file:
                 json.dump(output, file, indent=4)
-        else:
-            print(outputfile)
-            print(json.dumps(output, indent=4))
 
+            repo.add_file(outputfile)
+
+        if repo.repo_has_changed():
+            has_changed=repo.commit("add the latest kmm catalogue images" \
+                                        f"({','.join(supported_versions.values())})",
+                                        "cprocter@redhat.com")
+            if has_changed:
+                repo.push()
+        else:
+            print("no changes to commit")
 
     sys.exit(0)
